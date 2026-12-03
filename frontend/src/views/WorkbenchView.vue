@@ -42,6 +42,7 @@
         <tr>
           <th v-for="column in meta.fields" :key="column">{{ column }}</th>
           <th>当前状态</th>
+          <th>办理摘要</th>
           <th>可执行动作</th>
         </tr>
       </thead>
@@ -49,9 +50,10 @@
         <tr v-for="row in rows" :key="String(row.id)" :data-testid="`row-${row.id}`" :data-status="String(row.status)">
           <td v-for="column in meta.fields" :key="column">{{ row[column] ?? '—' }}</td>
           <td>{{ row.status }}</td>
+          <td class="case-summary">{{ caseSummaryFor(meta.key, row) }}</td>
           <td class="row-actions">
             <button
-              v-for="action in meta.actions"
+              v-for="action in actionsFor(row)"
               :key="action"
               class="link"
               type="button"
@@ -63,7 +65,7 @@
           </td>
         </tr>
         <tr v-if="!rows.length">
-          <td :colspan="meta.fields.length + 2" class="empty-state">
+          <td :colspan="meta.fields.length + 3" class="empty-state">
             暂无{{ meta.name }}数据，可先登记{{ meta.entity }}
           </td>
         </tr>
@@ -97,12 +99,14 @@
 import { computed, onMounted, ref } from 'vue'
 
 import {
+  caseSummaryFor,
   createEntry,
   downloadEntries,
   listEntries,
   moduleMeta,
   runAction as applyAction,
 } from '@/api/local-service'
+import { availableCaseActions, isCaseAction } from '@/domain/pest-case'
 import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
@@ -165,10 +169,25 @@ async function submitCreate() {
   }
 }
 
+function actionsFor(row: EntryRow): string[] {
+  const caseActions = availableCaseActions(meta.key, row)
+  const plainActions = meta.actions.filter((action) => !isCaseAction(meta.key, action))
+  return [...caseActions, ...plainActions]
+}
+
+function caseOptions(action: string): Record<string, string> {
+  const base: Record<string, string> = { operator: '值班处置人' }
+  if (action === '登记结案回执') base.receiptNo = window.prompt('结案回执编号（可留空自动生成）') ?? ''
+  if (action === '接单复查') base.inspector = window.prompt('接单巡检员') ?? ''
+  if (action === '提交复查意见') base.opinion = window.prompt('复查意见') ?? ''
+  return base
+}
+
 async function runAction(action: string, row: EntryRow) {
   errorMessage.value = ''
   try {
-    const result = await applyAction(meta.key, Number(row.id), action)
+    const options = isCaseAction(meta.key, action) ? caseOptions(action) : {}
+    const result = await applyAction(meta.key, Number(row.id), action, options)
     if (!result.ok) throw new Error(result.message)
     await reload()
   } catch (error) {

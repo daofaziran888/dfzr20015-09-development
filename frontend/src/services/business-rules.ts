@@ -158,3 +158,35 @@ export function checkSafetyInterval(treatmentDate: string, harvestDate: string, 
   const diff = (hDate.getTime() - tDate.getTime()) / (1000 * 60 * 60 * 24)
   return diff >= days
 }
+
+/**
+ * 病情结案依据：必须能追溯到原发生登记编号与已执行措施。
+ * 传入的每条执行记录都需要有合格回访，否则返回不通过的原因。
+ */
+export function verifyClosureBasis(input: {
+  occurrenceNo: string
+  executed: { treatmentNo: string; date?: string; followUp?: string }[]
+}): { ok: boolean; reasons: string[]; basisText: string } {
+  const reasons: string[] = []
+  const occurrenceNo = (input.occurrenceNo ?? '').trim()
+  if (!occurrenceNo) reasons.push('缺少原发生登记编号')
+
+  const valid = input.executed.filter((item) => (item.treatmentNo ?? '').trim())
+  if (!valid.length) reasons.push('缺少已执行措施')
+
+  for (const item of valid) {
+    if (!item.date?.trim()) reasons.push(`措施 ${item.treatmentNo} 缺少施用日期`)
+    if (item.followUp === '未回访' || item.followUp === undefined || item.followUp === '') {
+      reasons.push(`措施 ${item.treatmentNo} 尚无回访结果，保持待复查`)
+    } else if (item.followUp === '不合格') {
+      reasons.push(`措施 ${item.treatmentNo} 回访不合格，不能按疗效正常结案`)
+    } else if (item.followUp !== '合格') {
+      reasons.push(`措施 ${item.treatmentNo} 回访结果「${item.followUp}」无效，保持待复查`)
+    }
+  }
+
+  const basisText = reasons.length
+    ? ''
+    : `原发生登记编号=${occurrenceNo}；已执行措施=${valid.map((item) => item.treatmentNo).join('、')}（回访合格）`
+  return { ok: reasons.length === 0, reasons, basisText }
+}

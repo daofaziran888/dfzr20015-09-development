@@ -1,5 +1,6 @@
 import { SEED_ROWS } from './seed'
 import type { EntryRow } from './types'
+import { normalizeStore } from '@/domain/pest-case'
 
 // 本地持久化：数据放在 localStorage 里，刷新、关掉再打开都还在。
 const STORAGE_KEY = 'field-patrol:entries'
@@ -9,7 +10,7 @@ function clone<T>(value: T): T {
 }
 
 function readStorage(): Record<string, EntryRow[]> {
-  const fallback = clone(SEED_ROWS)
+  const fallback = normalizeStore(clone(SEED_ROWS))
   if (typeof window === 'undefined' || !window.localStorage) {
     return fallback
   }
@@ -20,7 +21,7 @@ function readStorage(): Record<string, EntryRow[]> {
   }
   try {
     const parsed = JSON.parse(raw) as Record<string, EntryRow[]>
-    return { ...fallback, ...parsed }
+    return normalizeStore({ ...fallback, ...parsed })
   } catch {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback))
     return fallback
@@ -48,8 +49,8 @@ export function saveRows(key: string, rows: EntryRow[]): void {
   }
 }
 
-export function resetRows(key: string): EntryRow[] {
-  const rows = clone(SEED_ROWS[key] ?? [])
+export function resetRows(key: string, seed: Record<string, EntryRow[]> = SEED_ROWS): EntryRow[] {
+  const rows = clone(seed[key] ?? [])
   saveRows(key, rows)
   return rows
 }

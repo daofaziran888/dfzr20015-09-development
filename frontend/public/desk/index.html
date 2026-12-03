@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#166554"><title>田间巡检记录助手</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./desk.css">
-</head><body><main><header><a href="/plot">业务模块</a><h1>田间巡检记录助手</h1><p>用手机记录点位与观察。首次打开后，可在离线状态下继续填写和保存。</p></header>
+</head><body><main><header><a href="/pest">病虫害记录</a><h1>田间巡检记录助手</h1><p>用手机记录点位与观察。首次打开后，可在离线状态下继续填写和保存。</p></header>
 <output id="status" aria-live="polite"></output><section>
   <h2>现场观察</h2>
   <form id="form">
@@ -21,6 +21,54 @@
     </div>
     <p><button>保存到本机</button></p>
   </form>
+</section>
+<section>
+  <h2>病情处置办理</h2>
+  <p class="hint">补报相邻样点、查看结案摘要、发起开始复查或接单。数据与工作台共用同一份本机存储。</p>
+  <form id="case-form">
+    <label
+      >原发生登记编号<input
+        id="occurrence"
+        maxlength="40"
+        autocomplete="off"
+        placeholder="例如：PEST-0001" /></label
+    ><label
+      >样点位置<input
+        id="sample"
+        maxlength="80"
+        autocomplete="off"
+        placeholder="例如：北侧相邻样点" /></label
+    ><label
+      >发生程度<select id="severity">
+        <option value="">沿用原记录</option>
+        <option value="轻度">轻度</option>
+        <option value="中度">中度</option>
+        <option value="重度">重度</option>
+      </select></label
+    ><label
+      >巡检员<input
+        id="inspector"
+        maxlength="40"
+        autocomplete="off"
+        placeholder="接单/复查巡检员" /></label
+    ><label
+      >接单请求编号<input
+        id="accept-request"
+        maxlength="40"
+        autocomplete="off"
+        placeholder="重放同一请求编号只有一笔有效复查" /></label
+    >
+    <div class="controls">
+      <button id="summarize" class="secondary" type="button">查看病情摘要</button
+      ><button id="report" class="secondary" type="button">补报相邻样点</button
+      ><button id="start-recheck" class="secondary" type="button">开始复查</button>
+    </div>
+    <div id="digest" class="digest"></div>
+    <div id="rechecks"></div>
+  </form>
+  <div class="controls">
+    <button id="next-supplement" class="secondary" type="button">定位下一笔补报办理</button>
+  </div>
 </section>
 <section>
   <div class="controls">

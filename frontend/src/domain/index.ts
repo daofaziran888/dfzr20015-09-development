@@ -1,6 +1,8 @@
 import * as plot from './plot'
 import * as inspection from './inspection'
 import * as pest from './pest'
+import * as pest_case_log from './pest_case_log'
+import * as recheck from './recheck'
 import * as treatment from './treatment'
 import * as fertilizer from './fertilizer'
 import * as irrigation from './irrigation'
@@ -21,6 +23,8 @@ const DOMAINS = {
   plot,
   inspection,
   pest,
+  pest_case_log,
+  recheck,
   treatment,
   fertilizer,
   irrigation,
